@@ -99,6 +99,8 @@ export type CubSave = {
   wardrobePurchaseReset: number
   /** Home Halloween theme. Stays lit across leaving and coming back. */
   halloween: boolean
+  /** Home Christmas theme. Stays lit across leaving and coming back. */
+  christmas: boolean
 }
 
 export const NEED_KEYS: NeedKey[] = ['hunger', 'happiness', 'energy', 'cleanliness']

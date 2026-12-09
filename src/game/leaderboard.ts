@@ -266,7 +266,13 @@ export async function loadPlayerProfile(username: string): Promise<PlayerProfile
     rank: rank > 0 ? rank : null,
     bests,
     photoUrl,
-    room: sanitizeSave({ ...room, version: 1, xp, halloween: room.halloween === true }),
+    room: sanitizeSave({
+      ...room,
+      version: 1,
+      xp,
+      halloween: room.halloween === true,
+      christmas: room.christmas === true,
+    }),
     special: isSpecialCharacterId(entry.special) ? entry.special : null,
   }
 }

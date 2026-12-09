@@ -2,6 +2,7 @@ import bungalowUrl from '../assets/home/bungalow.jpeg'
 import bungalowNightUrl from '../assets/home/bungalow-night.jpeg'
 import cubUrl from '../assets/cub-generic.png'
 import crownUrl from '../assets/space-dash/crown-cub.png'
+import { CHRISTMAS_THEME, roomTreeLit, treePlacement } from './christmas'
 import { HALLOWEEN_THEME, pumpkinPlacement, roomPumpkinLit } from './halloween'
 import { artSize, coverPlacement, fitInBox, homeArt, homeCatalog, homeItem, slotBox, type SceneBox } from './homeScene'
 import type { CubAppearance, CubPose } from './types'
@@ -243,13 +244,23 @@ export function drawHomeBackground(
 ) {
   ctx.fillStyle = night ? '#1a2744' : '#c4843e'
   ctx.fillRect(0, 0, width, height)
+  const christmas = roomTreeLit()
   const halloween = roomPumpkinLit()
-  const item = halloween
-    ? homeCatalog.find((entry) => entry.id === (night ? 'halloween-night' : 'halloween-day'))
+  const seasonalId = christmas
+    ? night
+      ? 'christmas-night'
+      : 'christmas-day'
+    : halloween
+      ? night
+        ? 'halloween-night'
+        : 'halloween-day'
+      : null
+  const item = seasonalId
+    ? homeCatalog.find((entry) => entry.id === seasonalId)
     : homeItem('background', night)
   const image = item ? homeArt(item.id) : null
   if (!image) return
-  if (halloween) {
+  if (seasonalId) {
     const size = artSize(image)
     const placed = coverPlacement(width, height, size.w, size.h, 0.4, 0.36, 0.5)
     ctx.drawImage(image, placed.x, placed.y, placed.w, placed.h)
@@ -340,6 +351,35 @@ export function drawHalloweenPumpkin(
   return box
 }
 
+/** Christmas tree lamp on the right of the table. Returns the box so the tap target can match it. */
+export function drawChristmasTree(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  time = 0,
+): SceneBox | null {
+  if (!CHRISTMAS_THEME) return null
+  const lit = roomTreeLit()
+  const image = homeArt(lit ? 'christmas-tree-on' : 'christmas-tree-off')
+  if (!image) return null
+  const size = artSize(image)
+  const tableArt = homeArt('table-1')
+  const tableSlot = slotBox('table', width, height)
+  const fitted = tableArt ? fitInBox(artSize(tableArt).w, artSize(tableArt).h, tableSlot) : tableSlot
+  const lift = roomTreeLit() ? fitted.h * CHRISTMAS_TABLE_LIFT : 0
+  const edge = fitted.y - lift + tableSlot.h * 0.072
+  const box = treePlacement(width, edge, size.w, size.h)
+  const hint = lit ? { rot: 0, glow: 0 } : pumpkinHint(time)
+  const pivotY = box.h * 0.9
+  ctx.save()
+  ctx.translate(box.x + box.w / 2, box.y + pivotY)
+  ctx.rotate(hint.rot)
+  ctx.drawImage(image, -box.w / 2, -pivotY, box.w, box.h)
+  if (hint.glow > 0) drawPumpkinSparkle(ctx, box.w, box.h, pivotY, hint.glow)
+  ctx.restore()
+  return box
+}
+
 export function drawHomeChair(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -354,6 +394,14 @@ export function drawHomeChair(
   const placed = { ...box, y: box.y + yOffset }
   if (part === 'back') {
     const fitted = fitInBox(artSize(image).w, artSize(image).h, placed)
+    if (roomTreeLit()) {
+      const decorated = homeArt('christmas-chair')
+      if (decorated) {
+        const drop = fitted.h * 0.03
+        drawMappedArt(ctx, decorated, { ...fitted, y: fitted.y + drop }, plainChairBody, christmasChairBody)
+        return
+      }
+    }
     if (roomPumpkinLit()) {
       const decorated = homeArt('halloween-chair')
       if (decorated) {
@@ -381,8 +429,12 @@ export function homeCharacterBox(width: number, height: number): SceneBox | null
  */
 const plainTableWood = { x: 2 / 1748, y: 51 / 794, w: 1745 / 1748, h: 682 / 794 }
 const halloweenTableWood = { x: 5 / 1024, y: 76 / 512, w: 1016 / 1024, h: 415 / 512 }
+const christmasTableWood = { x: 14 / 1774, y: 80 / 887, w: 1747 / 1774, h: 721 / 887 }
+/** Slight drop so the decorated Christmas tabletop sits under the cub cleanly. */
+const CHRISTMAS_TABLE_LIFT = 0.02
 const plainChairBody = { x: 25 / 1342, y: 63 / 1172, w: 1292 / 1342, h: 1056 / 1172 }
 const halloweenChairBody = { x: 4 / 819, y: 4 / 715, w: 809 / 819, h: 699 / 715 }
+const christmasChairBody = { x: 24 / 1342, y: 64 / 1172, w: 1293 / 1342, h: 1055 / 1172 }
 
 type ArtFrame = { x: number; y: number; w: number; h: number }
 
@@ -418,6 +470,15 @@ export function drawHomeTable(
   if (!image) return
   const box = slotBox('table', width, height)
   const placed = { ...box, y: box.y + yOffset }
+  if (id === 'table-1' && roomTreeLit()) {
+    const decorated = homeArt('christmas-table')
+    if (decorated) {
+      const fitted = fitInBox(artSize(image).w, artSize(image).h, placed)
+      const lifted = { ...fitted, y: fitted.y - fitted.h * CHRISTMAS_TABLE_LIFT }
+      drawMappedArt(ctx, decorated, lifted, plainTableWood, christmasTableWood)
+      return
+    }
+  }
   if (id === 'table-1' && roomPumpkinLit()) {
     const decorated = homeArt('halloween-table')
     if (decorated) {

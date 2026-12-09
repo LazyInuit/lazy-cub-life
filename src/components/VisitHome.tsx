@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { showYellMouth, tryOnFromPicks } from '../game/cubTraits'
+import { setVisitChristmas } from '../game/christmas'
 import { setVisitHalloween } from '../game/halloween'
 import { getHomeCharacterAge, previewHomeCharacter, type CharacterAge } from '../game/homeScene'
 import type { CubPower } from '../game/cubPower'
@@ -43,9 +44,11 @@ export function VisitHome({ profile, onReturn, onChallenge }: Props) {
     const ownAge = getHomeCharacterAge()
     // Visits always show the plain room, with no seasonal theme.
     setVisitHalloween(false)
+    setVisitChristmas(false)
     return () => {
       if (petTimer.current !== null) window.clearTimeout(petTimer.current)
       setVisitHalloween(null)
+      setVisitChristmas(null)
       previewHomeCharacter(ownAge)
     }
   }, [])

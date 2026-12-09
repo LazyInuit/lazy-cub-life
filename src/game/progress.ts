@@ -14,14 +14,16 @@ import {
 } from './types'
 import { emptyDaily, sanitizeDaily, type DailyGame } from './dailyTasks'
 
-/** Bump this to clear the daily board once on the next load. */
-const DAILY_BOARD_RESET = 2
-/** Bump this to clear purchased wardrobe traits once on the next load. */
-const WARDROBE_PURCHASE_RESET = 1
+import { treeLit } from './christmas'
 import { pumpkinLit } from './halloween'
 import { LATER_MODE_KEYS, SPELLITAIRE_KEYS, type SpellitaireKey } from './solitaire/keys'
 import { easternWeekStart } from './week'
 import { sanitizeOwnedOutfits, starterUnlockedKeys } from './traitShop'
+
+/** Bump this to clear the daily board once on the next load. */
+const DAILY_BOARD_RESET = 2
+/** Bump this to clear purchased wardrobe traits once on the next load. */
+const WARDROBE_PURCHASE_RESET = 1
 
 const DECAY_PER_MIN: Record<Exclude<NeedKey, 'energy'>, number> = {
   hunger: 1.35,
@@ -386,6 +388,7 @@ export function defaultSave(now = Date.now()): CubSave {
     dailyBoardReset: DAILY_BOARD_RESET,
     wardrobePurchaseReset: WARDROBE_PURCHASE_RESET,
     halloween: false,
+    christmas: false,
   }
 }
 
@@ -438,6 +441,7 @@ export function sanitizeSave(value: unknown, now = Date.now()): CubSave {
     dailyBoardReset: DAILY_BOARD_RESET,
     wardrobePurchaseReset: WARDROBE_PURCHASE_RESET,
     halloween: raw.halloween === true || (raw.halloween !== false && pumpkinLit()),
+    christmas: raw.christmas === true || (raw.christmas !== false && treeLit()),
   })
   return { ...draft, outfits: sanitizeOwnedOutfits(draft, draft.outfits) }
 }

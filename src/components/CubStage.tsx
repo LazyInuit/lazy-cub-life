@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   badgeCabinetDrop,
   drawBadgeCabinet,
+  drawChristmasTree,
   drawCubEffects,
   drawHalloweenPumpkin,
   drawHomeBackground,
@@ -9,6 +10,8 @@ import {
   drawHomeTable,
   homeCharacterBox,
 } from '../game/drawCub'
+import { CHRISTMAS_THEME, toggleTree, treeLit } from '../game/christmas'
+import { startChristmasBgm, stopChristmasBgm } from '../game/christmasBgm'
 import { HALLOWEEN_THEME, pumpkinLit, togglePumpkin } from '../game/halloween'
 import { characterLayers, specialCharacterLayers, type TryOn } from '../game/cubTraits'
 import { SPECIAL_CHARACTERS } from '../game/specialCharacters'
@@ -35,6 +38,8 @@ type Props = {
   overPicture?: boolean
   /** Called after the pumpkin is toggled so the choice is saved with the cub. */
   onPumpkinChange?: (on: boolean) => void
+  /** Called after the Christmas tree is toggled so the choice is saved with the cub. */
+  onTreeChange?: (on: boolean) => void
 }
 
 type Motion = {
@@ -76,6 +81,7 @@ export function CubStage({
   special = null,
   overPicture = false,
   onPumpkinChange,
+  onTreeChange,
 }: Props) {
   const roomRef = useRef<HTMLCanvasElement>(null)
   const viewRef = useRef<HTMLCanvasElement>(null)
@@ -87,6 +93,7 @@ export function CubStage({
   const specialRef = useRef(special)
   const overPictureRef = useRef(overPicture)
   const [pumpkinOn, setPumpkinOn] = useState(pumpkinLit)
+  const [treeOn, setTreeOn] = useState(treeLit)
   poseRef.current = pose
   dimRef.current = dim
   modeRef.current = mode
@@ -211,6 +218,7 @@ export function CubStage({
           drawHomeTable(fxCtx, layoutW, layoutH, wardrobe ? 'chest-1' : 'table-1', sitDrop)
         }
         const pumpkin = wardrobe || visit ? null : drawHalloweenPumpkin(fxCtx, layoutW, layoutH, time)
+        const tree = wardrobe || visit ? null : drawChristmasTree(fxCtx, layoutW, layoutH, time)
         if (!wardrobe) drawCubEffects(fxCtx, poseRef.current, time, layoutW, layoutH)
         const dockBottom = rect.height - (table.y + table.h) + 36
         roomEl?.style.setProperty('--dock-bottom', `${Math.max(0, dockBottom)}px`)
@@ -248,6 +256,12 @@ export function CubStage({
             stage.style.setProperty('--pumpkin-y', `${pumpkin.y}px`)
             stage.style.setProperty('--pumpkin-w', `${pumpkin.w}px`)
             stage.style.setProperty('--pumpkin-h', `${pumpkin.h}px`)
+          }
+          if (tree) {
+            stage.style.setProperty('--tree-x', `${tree.x}px`)
+            stage.style.setProperty('--tree-y', `${tree.y}px`)
+            stage.style.setProperty('--tree-w', `${tree.w}px`)
+            stage.style.setProperty('--tree-h', `${tree.h}px`)
           }
         }
       }
@@ -290,6 +304,26 @@ export function CubStage({
                 }
               }}
               aria-label={pumpkinOn ? 'Turn the pumpkin off' : 'Light the pumpkin'}
+            />
+          ) : null}
+          {CHRISTMAS_THEME && mode === 'home' ? (
+            <button
+              type="button"
+              className="tree-hit"
+              onClick={() => {
+                toggleTree()
+                const on = treeLit()
+                setTreeOn(on)
+                onTreeChange?.(on)
+                if (on) {
+                  playPumpkinLight()
+                  if (!dim) startChristmasBgm()
+                } else {
+                  playPumpkinOut()
+                  stopChristmasBgm()
+                }
+              }}
+              aria-label={treeOn ? 'Turn the Christmas tree off' : 'Light the Christmas tree'}
             />
           ) : null}
           {onPet ? (

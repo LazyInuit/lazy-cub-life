@@ -32,6 +32,8 @@ import { replayRun } from './replay/recorder'
 import { loadChallenges, markNoticesSeen, submitChallengeScore, type ChallengeList } from './challenges'
 import { readSave, writeSave } from './storage'
 import { reconcileCloudSave, scheduleCloudSave, flushCloudSave, flushCloudSaveNow, cloudBaseVisit, signInAccount, signOutAccount, signUpAccount, takeAdoptedSave, lockedCubCash, noteLockedCash, noteEarnedCash, ethFromUser, usernameFromUser, loadDisplayedUsername, loadUsernameChangedAt, updateAccountSettings, normalizeEthAddress } from './account'
+import { setTreeLit, treeLit } from './christmas'
+import { stopChristmasBgm } from './christmasBgm'
 import { pumpkinLit, setPumpkinLit } from './halloween'
 import { stopHalloweenBgm } from './halloweenBgm'
 import { badgeProgress, earnedBadges, hasProfileCard, type BadgeId } from './profileArt'
@@ -124,11 +126,17 @@ export function useCub() {
     // The demo spends its own coins on this phone. A server balance never applies to it.
     const locked = demoCub ? null : lockedCubCash()
     const safe = locked == null ? next : { ...next, cubCash: locked }
-    const wasLit = pumpkinLit()
+    const wasPumpkinLit = pumpkinLit()
     if (safe.halloween) setPumpkinLit(true)
-    else if (wasLit) {
+    else if (wasPumpkinLit) {
       setPumpkinLit(false)
       stopHalloweenBgm()
+    }
+    const wasTreeLit = treeLit()
+    if (safe.christmas) setTreeLit(true)
+    else if (wasTreeLit) {
+      setTreeLit(false)
+      stopChristmasBgm()
     }
     saveRef.current = safe
     setNeedLooks(safe.energy, safe.hunger, safe.cleanliness)
@@ -1060,6 +1068,14 @@ export function useCub() {
     void flushCloudSaveNow(next)
   }, [commit])
 
+  const rememberChristmas = useCallback((on: boolean) => {
+    const current = saveRef.current
+    if (!current || current.christmas === on) return
+    const next = { ...current, christmas: on }
+    commit(next)
+    void flushCloudSaveNow(next)
+  }, [commit])
+
   const displayPose: CubPose = asleep
     ? 'sleep'
     : pose === 'idle' && save && isNeedy(save)
@@ -1100,6 +1116,7 @@ export function useCub() {
     purchaseTrait,
     buyDrink,
     rememberHalloween,
+    rememberChristmas,
     earnedBadge,
     dismissEarnedBadge,
     bestProgress,

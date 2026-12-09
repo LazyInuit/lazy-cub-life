@@ -37,6 +37,8 @@ import {
   tasksComplete,
 } from '../game/dailyTasks'
 import { playDiceRattle } from '../game/diceAudio'
+import { startChristmasBgm, stopChristmasBgm } from '../game/christmasBgm'
+import { treeLit } from '../game/christmas'
 import { startHalloweenBgm, stopHalloweenBgm } from '../game/halloweenBgm'
 import { pumpkinLit } from '../game/halloween'
 import { playCoin } from '../game/flightAudio'
@@ -228,16 +230,19 @@ export function CareScreen({
   useEffect(() => {
     if (!onCubHome) {
       stopHalloweenBgm()
+      stopChristmasBgm()
       return
     }
     const sync = () => {
       if (pumpkinLit()) startHalloweenBgm()
+      if (treeLit()) startChristmasBgm()
     }
     sync()
     window.addEventListener('pointerdown', sync)
     return () => {
       window.removeEventListener('pointerdown', sync)
       stopHalloweenBgm()
+      stopChristmasBgm()
     }
   }, [onCubHome])
 
@@ -795,6 +800,7 @@ export function CareScreen({
         dim={asleep}
         onPet={cub.pet}
         onPumpkinChange={cub.rememberHalloween}
+        onTreeChange={cub.rememberChristmas}
         tryOn={tryOnFromPicks(sanitizeOwnedOutfit(save, age, save.outfits[age]))}
         special={wornSpecial(save, specials, age)}
       />

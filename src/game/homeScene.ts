@@ -13,6 +13,12 @@ import halloweenPumpkinOff from '../assets/home/halloween-pumpkin-off.png'
 import halloweenPumpkinOn from '../assets/home/halloween-pumpkin-on.png'
 import halloweenTable from '../assets/home/halloween-table.png'
 import halloweenChair from '../assets/home/halloween-chair.png'
+import christmasDay from '../assets/home/christmas-day.png'
+import christmasNight from '../assets/home/christmas-night.png'
+import christmasTreeOff from '../assets/home/christmas-tree-off.png'
+import christmasTreeOn from '../assets/home/christmas-tree-on.png'
+import christmasTable from '../assets/home/christmas-table.png'
+import christmasChair from '../assets/home/christmas-chair.png'
 import badgeCabinet from '../assets/home/badge-cabinet.png'
 
 export type HomeSlot = 'background' | 'chair' | 'character' | 'table'
@@ -124,6 +130,12 @@ export const homeCatalog: HomeItem[] = [
   { id: 'halloween-table', slot: 'table', src: halloweenTable },
   { id: 'halloween-pumpkin-off', slot: 'table', src: halloweenPumpkinOff, keyBlack: true },
   { id: 'halloween-pumpkin-on', slot: 'table', src: halloweenPumpkinOn, keyBlack: true },
+  { id: 'christmas-day', slot: 'background', src: christmasDay },
+  { id: 'christmas-night', slot: 'background', src: christmasNight },
+  { id: 'christmas-chair', slot: 'chair', src: christmasChair },
+  { id: 'christmas-table', slot: 'table', src: christmasTable },
+  { id: 'christmas-tree-off', slot: 'table', src: christmasTreeOff, keyBlack: true },
+  { id: 'christmas-tree-on', slot: 'table', src: christmasTreeOn, keyBlack: true },
   { id: 'badge-cabinet', slot: 'table', src: badgeCabinet },
 ]
 
