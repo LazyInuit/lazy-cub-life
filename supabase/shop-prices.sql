@@ -1,5 +1,5 @@
 -- Safe to run again. Do not run coins.sql, leaderboard.sql, admin.sql or drink-prices.sql again.
--- Shop prices: every wardrobe style costs twice its old price, Milk costs 7 coins and Juice 10.
+-- Shop prices: every wardrobe style costs twice its old price, Milk costs 15 coins and Juice 25.
 -- Replaces the wardrobe price list (trait_prices) and buy_drink. Balances and owned styles are not touched.
 -- The trait prices are generated from the app's traitPrice, so the two always match.
 
@@ -312,11 +312,11 @@ begin
     raise exception 'Sign in required';
   end if;
   if p_drink = 'milk' then
-    cost := 7;
+    cost := 15;
     gain := 50;
     label := 'Milk';
   elsif p_drink = 'juice' then
-    cost := 10;
+    cost := 25;
     gain := 100;
     label := 'Juice';
   else

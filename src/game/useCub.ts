@@ -31,7 +31,7 @@ import { offerLeaderboardReplay } from './replay/leaderboardClips'
 import { replayRun } from './replay/recorder'
 import { loadChallenges, markNoticesSeen, submitChallengeScore, type ChallengeList } from './challenges'
 import { readSave, writeSave } from './storage'
-import { reconcileCloudSave, scheduleCloudSave, flushCloudSave, flushCloudSaveNow, cloudBaseVisit, signInAccount, signOutAccount, signUpAccount, takeAdoptedSave, lockedCubCash, noteLockedCash, noteEarnedCash, ethFromUser, usernameFromUser, loadDisplayedUsername, loadUsernameChangedAt, updateAccountSettings, normalizeEthAddress } from './account'
+import { reconcileCloudSave, scheduleCloudSave, flushCloudSave, flushCloudSaveNow, cloudBaseVisit, signInAccount, signOutAccount, signUpAccount, takeAdoptedSave, lockedCubCash, noteLockedCash, noteEarnedCash, ethFromUser, usernameFromUser, loadDisplayedUsername, loadUsernameChangedAt, updateAccountSettings, normalizeEthAddress, ethAddressError } from './account'
 import { setTreeLit, treeLit } from './christmas'
 import { stopChristmasBgm } from './christmasBgm'
 import { pumpkinLit, setPumpkinLit } from './halloween'
@@ -40,7 +40,8 @@ import { badgeProgress, earnedBadges, hasProfileCard, type BadgeId } from './pro
 import { isDemo } from './demo'
 import { countDemo } from './demoStats'
 import { supabase } from './supabase'
-import { addDailyScore, applyWallet, buyDrinkOnServer, claimDailyTask, getCubPower, grantGameCoins, payoutGap, payoutParts, purchaseTraitOnServer, rollDailyBonus as rollServerBonus, rollDailyExtra, settleWeeklyPrize, touchDailyBoard, walletActive, type GameCoinSource, type WalletPatch } from './wallet'
+import { nftPrice } from './nftPrices'
+import { addDailyScore, applyWallet, buyDrinkOnServer, claimDailyTask, getCubPower, grantGameCoins, payoutGap, payoutParts, purchaseTraitOnServer, redeemNftOnServer, rollDailyBonus as rollServerBonus, rollDailyExtra, settleWeeklyPrize, touchDailyBoard, walletActive, type GameCoinSource, type WalletPatch } from './wallet'
 import {
   addBonusHundredths,
   noteActiveGames,
@@ -1060,6 +1061,26 @@ export function useCub() {
     return { ok: true as const }
   }, [commit, showAsleep])
 
+  const buyNft = useCallback(async (token: string, eth: string) => {
+    const price = nftPrice(token)
+    const address = normalizeEthAddress(eth)
+    if (price == null || !address || ethAddressError(eth) || demoCub) {
+      return { ok: false as const, reason: 'missing' as const }
+    }
+    const opened = saveRef.current
+    if (!opened) return { ok: false as const, reason: 'missing' as const }
+    if (opened.cubCash < price) return { ok: false as const, reason: 'broke' as const }
+    if (!(await walletActive())) return { ok: false as const, reason: 'missing' as const }
+    const result = await redeemNftOnServer(token, address)
+    if (result.mode !== 'server') return { ok: false as const, reason: 'missing' as const }
+    if (!result.ok) return { ok: false as const, reason: result.reason }
+    const latest = saveRef.current
+    if (!latest) return { ok: false as const, reason: 'missing' as const }
+    noteLockedCash(result.patch.cubCash)
+    commit(applyWallet(latest, result.patch))
+    return { ok: true as const }
+  }, [commit])
+
   const rememberHalloween = useCallback((on: boolean) => {
     const current = saveRef.current
     if (!current || current.halloween === on) return
@@ -1115,6 +1136,7 @@ export function useCub() {
     addCubCash,
     purchaseTrait,
     buyDrink,
+    buyNft,
     rememberHalloween,
     rememberChristmas,
     earnedBadge,

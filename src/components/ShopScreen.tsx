@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import milkUrl from '../assets/feed-bottle-ui.png'
 import juiceUrl from '../assets/feed-carton-centered.png'
 import coinUrl from '../assets/lazy-dojo/sprites/bonuses/kovu-coin.png'
@@ -6,11 +6,12 @@ import { DRINKS, type DrinkId } from '../game/drinks'
 import { cubCashPillSize, formatCubCash } from '../game/formatCubCash'
 import { barIsFull } from '../game/progress'
 import type { CubController } from '../game/useCub'
-import { isDemo } from '../game/demo'
+import { isDemo, requestSignUp } from '../game/demo'
 import { DemoLockBanner } from './DemoLockBanner'
 import { EnergyBar } from './EnergyBar'
 import { NftGallery } from './NftGallery'
 import { SHOP_CUB_NFTS, SHOP_NFTS } from '../game/nfts'
+import { fetchSoldNftKeys, orderShopNfts } from '../game/nftShop'
 import { GamesButton, HomeButton } from './HomeButton'
 
 type Props = {
@@ -24,8 +25,32 @@ export function ShopScreen({ cub, onBack, onGames }: Props) {
   const [note, setNote] = useState<string | null>(null)
   const [buying, setBuying] = useState<DrinkId | null>(null)
   const [nftsOpen, setNftsOpen] = useState(false)
+  const [soldNfts, setSoldNfts] = useState<ReadonlySet<string>>(() => new Set())
+
+  useEffect(() => {
+    let cancel = false
+    void fetchSoldNftKeys().then((sold) => {
+      if (!cancel) setSoldNfts(sold)
+    })
+    return () => {
+      cancel = true
+    }
+  }, [])
+
   if (!save) return null
-  if (nftsOpen) return <NftGallery onBack={() => setNftsOpen(false)} />
+  if (nftsOpen) {
+    return (
+      <NftGallery
+        sold={soldNfts}
+        cash={save.cubCash}
+        demo={isDemo()}
+        onBack={() => setNftsOpen(false)}
+        onSignUp={requestSignUp}
+        onSold={(token) => setSoldNfts((current) => new Set(current).add(token))}
+        onBuy={(token, eth) => cub.buyNft(token, eth)}
+      />
+    )
+  }
   const full = barIsFull(save.energy)
   const demo = isDemo()
 
@@ -81,14 +106,13 @@ export function ShopScreen({ cub, onBack, onGames }: Props) {
       {SHOP_NFTS.length > 0 ? (
         <button type="button" className="shop-nft-open" onClick={() => setNftsOpen(true)}>
           <span className="shop-nft-stack" aria-hidden="true">
-            {SHOP_CUB_NFTS.slice(0, 3).map((nft) => (
+            {orderShopNfts(SHOP_CUB_NFTS, soldNfts).slice(0, 3).map((nft) => (
               <img key={nft.key} src={nft.src} alt="" />
             ))}
           </span>
           <span className="shop-nft-copy">
             <strong>Lazy Cubs NFT's</strong>
           </span>
-          <span className="nft-soon">Coming soon</span>
         </button>
       ) : null}
       <p className="shop-note">{note ?? 'Tip: Put your cub to sleep to recover energy'}</p>
@@ -117,10 +141,8 @@ function DrinkCard({
         <strong>{item.label}</strong>
         <em>{item.restore}</em>
       </span>
-      <span className="shop-price" aria-label={`Special offer. Usual price ${item.usual} coins, now ${item.price}.`}>
-        <span className="shop-offer">Special offer</span>
+      <span className="shop-price" aria-label={`${item.price} Cub Cash`}>
         <span className="shop-price-row">
-          <s className="shop-usual">{item.usual}</s>
           <img src={coinUrl} alt="" />
           {busy ? '...' : item.price}
         </span>

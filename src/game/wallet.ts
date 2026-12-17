@@ -243,6 +243,17 @@ export async function rollDailyExtra() {
   }
 }
 
+export async function redeemNftOnServer(token: string, eth: string) {
+  const result = await call('redeem_nft', { p_token: token, p_eth: eth })
+  if (result.mode === 'local') return { mode: 'local' as const }
+  if (!result.row || result.row.ok === false || !result.patch) {
+    const reason = result.row?.reason
+    const known = reason === 'broke' || reason === 'sold' || reason === 'eth' || reason === 'banned' ? reason : 'missing'
+    return { mode: 'server' as const, ok: false as const, reason: known as 'broke' | 'sold' | 'eth' | 'banned' | 'missing' }
+  }
+  return { mode: 'server' as const, ok: true as const, patch: result.patch }
+}
+
 export async function buyDrinkOnServer(drink: 'milk' | 'juice') {
   const result = await call('buy_drink', { p_drink: drink })
   if (result.mode === 'local') return { mode: 'local' as const }

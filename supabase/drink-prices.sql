@@ -1,5 +1,5 @@
 -- Safe to run again. Do not run coins.sql, leaderboard.sql, or admin.sql again.
--- Shop drink prices: Milk 3 coins, Juice 5 coins. Replaces only buy_drink.
+-- Shop drink prices: Milk 15 coins, Juice 25 coins. Replaces only buy_drink.
 -- The purchase now names the drink for coin_ledger, so the admin coin history
 -- and coin economy keep labelling drinks correctly at any price.
 
@@ -23,11 +23,11 @@ begin
     raise exception 'Sign in required';
   end if;
   if p_drink = 'milk' then
-    cost := 3;
+    cost := 15;
     gain := 50;
     label := 'Milk';
   elsif p_drink = 'juice' then
-    cost := 5;
+    cost := 25;
     gain := 100;
     label := 'Juice';
   else

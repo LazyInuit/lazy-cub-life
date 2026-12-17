@@ -359,6 +359,35 @@ export async function setSpecialCharacter(playerId: string, character: SpecialCh
   return asSpecialList(data)
 }
 
+export type NftPurchase = {
+  token: string
+  price: number
+  eth: string
+  at: string
+  userId: string
+  username: string
+}
+
+/** NFT shop purchases, newest first, or null until nft-shop.sql is run. */
+export async function adminNftPurchases(): Promise<NftPurchase[] | null> {
+  if (!supabase) return null
+  const { data, error } = await supabase.rpc('admin_nft_purchases')
+  if (error && missingFunction(error)) return null
+  if (error) throw new Error(error.message)
+  const rows = Array.isArray(data) ? data : []
+  return rows.map((item) => {
+    const row = item as Record<string, unknown>
+    return {
+      token: String(row.token ?? ''),
+      price: typeof row.price === 'number' ? row.price : Number(row.price) || 0,
+      eth: String(row.eth ?? ''),
+      at: String(row.at ?? ''),
+      userId: String(row.userId ?? ''),
+      username: String(row.username ?? 'Player'),
+    }
+  })
+}
+
 export async function setPlayerPassword(playerId: string, password: string) {
   if (!supabase) throw new Error('Accounts are not connected.')
   const { error } = await supabase.rpc('admin_set_password', { p_player: playerId, p_password: password })
