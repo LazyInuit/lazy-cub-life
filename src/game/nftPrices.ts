@@ -4,7 +4,7 @@
  */
 export const NFT_PRICE_LIST: { key: string; name: string; price: number | null }[] = [
   { key: 'milk-1', name: 'Milk', price: 80000 },
-  { key: 'juice-1', name: 'Juice', price: 8000 },
+  { key: 'juice-1', name: 'Juice', price: 10000 },
   { key: 'cub-1027', name: 'Lazy Lion Cub #1027', price: 30000 },
   { key: 'cub-1350', name: 'Lazy Lion Cub #1350', price: 25000 },
   { key: 'cub-2331', name: 'Lazy Lion Cub #2331', price: 25000 },

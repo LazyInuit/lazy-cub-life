@@ -25,7 +25,7 @@ revoke all on public.nft_redemptions from anon, authenticated;
 truncate public.nft_prices;
 insert into public.nft_prices (token, price) values
   ('milk-1', 80000),
-  ('juice-1', 8000),
+  ('juice-1', 10000),
   ('cub-1027', 30000),
   ('cub-1350', 25000),
   ('cub-2331', 25000),
