@@ -115,54 +115,56 @@ export function NftGallery({ onBack, sold, cash, demo, onBuy, onSignUp, onSold }
           <h1>{step === 'done' ? 'Purchased' : step === 'confirm' ? 'Confirm' : 'Purchase'}</h1>
         </header>
         <img className="nft-hero" src={picked.src} alt={picked.name} />
-        <h2>{picked.name}</h2>
-        <p className="nft-price nft-checkout-price">{formatCubCash(price)} Cub Cash</p>
-        {step === 'buy' ? (
-          <>
-            <p className="nft-cash">You have {formatCubCash(cash)} Cub Cash</p>
-            <button type="button" className="nft-buy" disabled={cash < price} onClick={() => setStep('confirm')}>
-              Purchase
-            </button>
-            {cash < price ? <p className="nft-error">Not enough Cub Cash.</p> : null}
-          </>
-        ) : null}
-        {step === 'confirm' ? (
-          <form
-            className="nft-eth"
-            onSubmit={(event) => {
-              event.preventDefault()
-              confirm()
-            }}
-          >
-            <label>
-              ETH wallet address
-              <input
-                value={eth}
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                placeholder="0x…"
-                onChange={(event) => {
-                  setEth(event.target.value)
-                  setError(null)
-                }}
-              />
-            </label>
-            <p className="nft-eth-note">This NFT will be sent to this address.</p>
-            {error || (eth.trim() && ethProblem) ? <p className="nft-error">{error ?? ethProblem}</p> : null}
-            <button type="submit" className="nft-buy" disabled={busy || Boolean(ethProblem)}>
-              {busy ? 'Please wait' : demo ? 'Create an account' : 'Confirm purchase'}
-            </button>
-          </form>
-        ) : null}
-        {step === 'done' ? (
-          <>
-            <p className="nft-eth-note">Purchased. We'll send {picked.name} to {eth.trim()}.</p>
-            <button type="button" className="nft-buy" onClick={leaveCheckout}>
-              Back to the list
-            </button>
-          </>
-        ) : null}
+        <div className="nft-checkout-card">
+          <h2>{picked.name}</h2>
+          <p className="nft-price nft-checkout-price">{formatCubCash(price)} Cub Cash</p>
+          {step === 'buy' ? (
+            <>
+              <p className="nft-cash">You have {formatCubCash(cash)} Cub Cash</p>
+              <button type="button" className="nft-buy" disabled={cash < price} onClick={() => setStep('confirm')}>
+                Purchase
+              </button>
+              {cash < price ? <p className="nft-error">Not enough Cub Cash.</p> : null}
+            </>
+          ) : null}
+          {step === 'confirm' ? (
+            <form
+              className="nft-eth"
+              onSubmit={(event) => {
+                event.preventDefault()
+                confirm()
+              }}
+            >
+              <label>
+                ETH wallet address
+                <input
+                  value={eth}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder="0x…"
+                  onChange={(event) => {
+                    setEth(event.target.value)
+                    setError(null)
+                  }}
+                />
+              </label>
+              <p className="nft-eth-note">This NFT will be sent to this address.</p>
+              {error || (eth.trim() && ethProblem) ? <p className="nft-error">{error ?? ethProblem}</p> : null}
+              <button type="submit" className="nft-buy" disabled={busy || Boolean(ethProblem)}>
+                {busy ? 'Please wait' : demo ? 'Create an account' : 'Confirm purchase'}
+              </button>
+            </form>
+          ) : null}
+          {step === 'done' ? (
+            <>
+              <p className="nft-eth-note">Purchased. We'll send {picked.name} to {eth.trim()}.</p>
+              <button type="button" className="nft-buy" onClick={leaveCheckout}>
+                Back to the list
+              </button>
+            </>
+          ) : null}
+        </div>
       </section>
     )
   }

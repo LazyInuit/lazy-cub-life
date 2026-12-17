@@ -8806,10 +8806,32 @@ h1 {
   text-align: center;
 }
 
+.nft-checkout .shop-top {
+  align-self: stretch;
+  width: 100%;
+}
+
+.nft-checkout-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 360px);
+  margin: 0 auto;
+  padding: 14px 14px 16px;
+  border: 3px solid #f0c56a;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #3a2416 0%, #140c08 100%);
+  box-shadow: 0 8px 18px rgba(8, 4, 2, 0.5);
+  color: #fffaf2;
+}
+
 .nft-checkout h2 {
   margin: 0;
   color: #fffaf2;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+  font-weight: 900;
+  text-shadow: 0 2px 0 #1a0c06;
 }
 
 .nft-hero {
@@ -8823,29 +8845,34 @@ h1 {
 
 .nft-checkout-price {
   margin: 0;
-  font-size: 0.95rem;
+  background: #1a0c06;
+  color: #ffe9a8;
+  font-size: 1rem;
 }
 
 .nft-cash,
 .nft-eth-note {
   margin: 0;
-  color: #ffe7b0;
-  font-size: 0.85rem;
-  font-weight: 700;
+  color: #fff6e4;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.35;
+  text-shadow: 0 1px 0 #1a0c06;
 }
 
 .nft-error {
   margin: 0;
-  color: #ffb4a8;
-  font-size: 0.85rem;
+  color: #ffd4cc;
+  font-size: 0.9rem;
   font-weight: 800;
+  text-shadow: 0 1px 0 #1a0c06;
 }
 
 .nft-eth {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: min(100%, 360px);
+  width: 100%;
   text-align: left;
 }
 
@@ -8853,34 +8880,43 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #fff6d8;
-  font-size: 0.85rem;
+  color: #fffaf2;
+  font-size: 0.92rem;
   font-weight: 800;
+  text-shadow: 0 1px 0 #1a0c06;
 }
 
 .nft-eth input {
   width: 100%;
   box-sizing: border-box;
   padding: 10px 12px;
-  border: 2px solid #f0c56a;
+  border: 2px solid #c48a2e;
   border-radius: 12px;
-  background: #140c08;
-  color: #fff6d8;
+  background: #fff8ec;
+  color: #2a160c;
   font: inherit;
   font-size: 16px;
+  font-weight: 700;
+}
+
+.nft-eth input::placeholder {
+  color: #8a6240;
+  font-weight: 700;
 }
 
 .nft-buy {
-  width: min(100%, 360px);
+  width: 100%;
   margin-top: 4px;
   padding: 12px 16px;
   border: 3px solid #f0c56a;
   border-radius: 14px;
-  background: #3a2010;
-  color: #fff6d8;
+  background: var(--wood-premium);
+  box-shadow: var(--wood-premium-shadow-sm);
+  color: #fffaf2;
   font: inherit;
   font-size: 1rem;
   font-weight: 900;
+  text-shadow: 0 2px 0 #5a3010;
 }
 
 .nft-buy:disabled {
