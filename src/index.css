@@ -8919,6 +8919,19 @@ h1 {
   text-shadow: 0 2px 0 #5a3010;
 }
 
+.nft-buy-go {
+  border-color: #1f4a16;
+  background: linear-gradient(180deg, #9ed85a 0%, #4ea02a 46%, #2d7014 100%);
+  box-shadow: 0 4px 0 #163810, inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  color: #fffaf2;
+  text-shadow: 0 2px 0 #1a3a0e;
+}
+
+.nft-buy-go:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #163810, inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
 .nft-buy:disabled {
   opacity: 0.55;
 }

@@ -121,7 +121,7 @@ export function NftGallery({ onBack, sold, cash, demo, onBuy, onSignUp, onSold }
           {step === 'buy' ? (
             <>
               <p className="nft-cash">You have {formatCubCash(cash)} Cub Cash</p>
-              <button type="button" className="nft-buy" disabled={cash < price} onClick={() => setStep('confirm')}>
+              <button type="button" className="nft-buy nft-buy-go" disabled={cash < price} onClick={() => setStep('confirm')}>
                 Purchase
               </button>
               {cash < price ? <p className="nft-error">Not enough Cub Cash.</p> : null}
@@ -151,7 +151,7 @@ export function NftGallery({ onBack, sold, cash, demo, onBuy, onSignUp, onSold }
               </label>
               <p className="nft-eth-note">This NFT will be sent to this address.</p>
               {error || (eth.trim() && ethProblem) ? <p className="nft-error">{error ?? ethProblem}</p> : null}
-              <button type="submit" className="nft-buy" disabled={busy || Boolean(ethProblem)}>
+              <button type="submit" className="nft-buy nft-buy-go" disabled={busy || Boolean(ethProblem)}>
                 {busy ? 'Please wait' : demo ? 'Create an account' : 'Confirm purchase'}
               </button>
             </form>
