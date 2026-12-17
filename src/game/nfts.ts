@@ -2,9 +2,14 @@ import milkUrl from '../assets/nfts/drinks/milk-1.jpg'
 import juiceUrl from '../assets/nfts/drinks/juice-1.jpg'
 
 /** Cub numbers given away or sold, which must not be listed. */
-const HELD_BACK = new Set([17948, 21715])
+const HELD_BACK = new Set([14686, 17948, 21715])
 
-const images = import.meta.glob<string>(['../assets/nfts/nft-*.jpg', '!../assets/nfts/nft-17948.jpg', '!../assets/nfts/nft-21715.jpg'], {
+const images = import.meta.glob<string>([
+  '../assets/nfts/nft-*.jpg',
+  '!../assets/nfts/nft-14686.jpg',
+  '!../assets/nfts/nft-17948.jpg',
+  '!../assets/nfts/nft-21715.jpg',
+], {
   eager: true,
   import: 'default',
 })
