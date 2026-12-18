@@ -8102,6 +8102,11 @@ h1 {
   color: #3a2010;
 }
 
+.admin-chip-ok {
+  background: #2f7a32;
+  color: #f3fff2;
+}
+
 .admin-player-head h2 {
   display: flex;
   align-items: center;
@@ -8937,7 +8942,7 @@ h1 {
 }
 
 .admin-nft-row {
-  grid-template-columns: 118px minmax(72px, 0.7fr) minmax(110px, 1.1fr) 72px minmax(140px, 1.4fr);
+  grid-template-columns: 118px minmax(72px, 0.7fr) minmax(90px, 1fr) 72px minmax(120px, 1.2fr) 124px;
 }
 
 .admin-nft-eth button {

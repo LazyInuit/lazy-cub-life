@@ -16,6 +16,12 @@ create table if not exists public.nft_redemptions (
 );
 
 alter table public.nft_redemptions add column if not exists eth_address text;
+alter table public.nft_redemptions add column if not exists completed_at timestamptz;
+
+-- The first Juice was delivered. Later runs leave an already completed row alone.
+update public.nft_redemptions
+  set completed_at = coalesce(completed_at, now())
+  where token = 'juice-1';
 
 alter table public.nft_prices enable row level security;
 alter table public.nft_redemptions enable row level security;
@@ -26,6 +32,7 @@ truncate public.nft_prices;
 insert into public.nft_prices (token, price) values
   ('milk-1', 80000),
   ('juice-1', 10000),
+  ('juice-2', 10000),
   ('cub-1027', 30000),
   ('cub-1350', 25000),
   ('cub-2331', 25000),
@@ -160,7 +167,8 @@ begin
         'eth', coalesce(r.eth_address, ''),
         'at', r.redeemed_at,
         'userId', r.user_id,
-        'username', coalesce(nullif(p.username, ''), names.username, 'Player')
+        'username', coalesce(nullif(p.username, ''), names.username, 'Player'),
+        'completed', r.completed_at is not null
       ) as item
       from public.nft_redemptions r
       left join public.profiles p on p.id = r.user_id
@@ -173,9 +181,30 @@ begin
 end;
 $$;
 
+create or replace function public.admin_nft_complete(p_token text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_token text := btrim(coalesce(p_token, ''));
+begin
+  perform public.admin_guard();
+  update public.nft_redemptions
+    set completed_at = coalesce(completed_at, now())
+    where token = v_token;
+  if not found then
+    raise exception 'No purchase found';
+  end if;
+end;
+$$;
+
 revoke all on function public.nft_shop_sold() from public, anon, authenticated;
 revoke all on function public.redeem_nft(text, text) from public, anon, authenticated;
 revoke all on function public.admin_nft_purchases() from public, anon, authenticated;
+revoke all on function public.admin_nft_complete(text) from public, anon, authenticated;
 grant execute on function public.nft_shop_sold() to anon, authenticated;
 grant execute on function public.redeem_nft(text, text) to authenticated;
 grant execute on function public.admin_nft_purchases() to authenticated;
+grant execute on function public.admin_nft_complete(text) to authenticated;

@@ -366,6 +366,8 @@ export type NftPurchase = {
   at: string
   userId: string
   username: string
+  /** The NFT has been sent to the buyer. */
+  completed: boolean
 }
 
 /** NFT shop purchases, newest first, or null until nft-shop.sql is run. */
@@ -384,8 +386,17 @@ export async function adminNftPurchases(): Promise<NftPurchase[] | null> {
       at: String(row.at ?? ''),
       userId: String(row.userId ?? ''),
       username: String(row.username ?? 'Player'),
+      completed: row.completed === true,
     }
   })
+}
+
+/** Mark an NFT shop purchase delivered. The shop listing stays sold. */
+export async function adminNftComplete(token: string): Promise<void> {
+  if (!supabase) throw new Error('Accounts are not connected.')
+  const { error } = await supabase.rpc('admin_nft_complete', { p_token: token })
+  if (error && missingFunction(error)) throw new Error('Run supabase/nft-shop.sql first.')
+  if (error) throw new Error(error.message)
 }
 
 export async function setPlayerPassword(playerId: string, password: string) {

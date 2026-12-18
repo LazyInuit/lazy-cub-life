@@ -28,6 +28,7 @@ export type ShopNft = {
 const DRINK_NFTS: ShopNft[] = [
   { key: 'milk-1', kind: 'drink', tag: 'Milk', name: 'Milk', src: milkUrl },
   { key: 'juice-1', kind: 'drink', tag: 'Juice', name: 'Juice', src: juiceUrl },
+  { key: 'juice-2', kind: 'drink', tag: 'Juice', name: 'Juice', src: juiceUrl },
 ]
 
 const CUB_NFTS: ShopNft[] = Object.entries(images)

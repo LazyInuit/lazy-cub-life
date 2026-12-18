@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { adminNftPurchases, type NftPurchase } from '../game/admin'
+import { adminNftComplete, adminNftPurchases, type NftPurchase } from '../game/admin'
 import { NFT_PRICE_LIST } from '../game/nftPrices'
 
 function nftName(token: string) {
@@ -17,6 +17,7 @@ export function AdminNftPurchases({ refreshKey }: { refreshKey: number }) {
   const [rows, setRows] = useState<NftPurchase[] | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
 
   useEffect(() => {
     let cancel = false
@@ -33,6 +34,19 @@ export function AdminNftPurchases({ refreshKey }: { refreshKey: number }) {
     }
   }, [refreshKey])
 
+  const complete = async (token: string) => {
+    setBusy(token)
+    setError(null)
+    try {
+      await adminNftComplete(token)
+      setRows((current) => current?.map((row) => (row.token === token ? { ...row, completed: true } : row)) ?? current)
+    } catch (reason: unknown) {
+      setError(reason instanceof Error ? reason.message : 'Could not mark that purchase completed.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
   const copy = async (eth: string) => {
     try {
       await navigator.clipboard.writeText(eth)
@@ -42,7 +56,7 @@ export function AdminNftPurchases({ refreshKey }: { refreshKey: number }) {
     }
   }
 
-  if (error) {
+  if (rows === undefined && error) {
     return (
       <section className="admin-card admin-wide">
         <h2>NFT shop purchases</h2>
@@ -66,8 +80,11 @@ export function AdminNftPurchases({ refreshKey }: { refreshKey: number }) {
     <section className="admin-card admin-wide">
       <div className="admin-section-head">
         <h2>NFT shop purchases</h2>
-        <span className="admin-muted">{rows.length} purchased · send each NFT to the address below</span>
+        <span className="admin-muted">
+          {rows.filter((row) => !row.completed).length} to send · {rows.filter((row) => row.completed).length} completed
+        </span>
       </div>
+      {error ? <p className="admin-error">{error}</p> : null}
       {rows.length === 0 ? <p>No NFT has been purchased yet.</p> : null}
       {rows.length > 0 ? (
         <div className="admin-table" role="table" aria-label="NFT shop purchases">
@@ -77,6 +94,7 @@ export function AdminNftPurchases({ refreshKey }: { refreshKey: number }) {
             <span role="columnheader">NFT</span>
             <span role="columnheader">Cub Cash</span>
             <span role="columnheader">ETH address</span>
+            <span role="columnheader">Delivery</span>
           </div>
           {rows.map((row) => (
             <div key={`${row.token}-${row.at}`} className="admin-row admin-nft-row" role="row">
@@ -91,6 +109,20 @@ export function AdminNftPurchases({ refreshKey }: { refreshKey: number }) {
                   </button>
                 ) : (
                   '—'
+                )}
+              </span>
+              <span role="cell">
+                {row.completed ? (
+                  <span className="admin-chip admin-chip-ok">Completed</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="admin-small-btn"
+                    disabled={busy === row.token}
+                    onClick={() => void complete(row.token)}
+                  >
+                    {busy === row.token ? 'Saving' : 'Mark completed'}
+                  </button>
                 )}
               </span>
             </div>
