@@ -233,7 +233,10 @@ export function specialCharacterLayers(
           ? 'tired'
           : null
   const faceImage = face ? specialImage(id, face) : null
-  return faceImage ? [base, faceImage] : [base]
+  if (!faceImage) return [base]
+  // Sports faces are full pictures and do not sit exactly on the base, so the smile shows through the roar and the sad face.
+  if (id === 'sport') return [faceImage]
+  return [base, faceImage]
 }
 
 function tryLayer(age: 'old' | 'young', part: TraitSlot, name: string) {
