@@ -187,7 +187,7 @@ export function WardrobeScreen({ cub, age, onAge, onBack }: Props) {
   const specialBodies =
     category === 'Body' ? Object.values(SPECIAL_CHARACTERS).filter((item) => item.age === age && specials.includes(item.id)) : []
   const specialByName = (name: string) => specialBodies.find((item) => item.name === name) ?? null
-  const styles = [...(manifest?.[category]?.[age] ?? []), ...specialBodies.map((item) => item.name)]
+  const styles = [...specialBodies.map((item) => item.name), ...(manifest?.[category]?.[age] ?? [])]
   const label = shown[age][category]
   const special = specialByName(label)
   const wornSpecialId = specialOn
@@ -200,7 +200,13 @@ export function WardrobeScreen({ cub, age, onAge, onBack }: Props) {
   const isStarter = !special && STARTER_OUTFIT[category] === label
   const isOn = special ? wornSpecialId === special.id : isStarter || (owned && worn[age][category] === label)
   const shownOutfit = SPECIAL_NAMES.has(shown[age].Body) ? { ...shown[age], Body: worn[age].Body } : shown[age]
-  const stageSpecial = !diceLook && wornSpecialId && SPECIAL_CHARACTERS[wornSpecialId].name === shown[age].Body ? wornSpecialId : null
+  const stageSpecial = !diceLook
+    ? special
+      ? special.id
+      : wornSpecialId && SPECIAL_CHARACTERS[wornSpecialId].name === shown[age].Body
+        ? wornSpecialId
+        : null
+    : null
 
   const step = (dir: number) => {
     if (styles.length === 0) return

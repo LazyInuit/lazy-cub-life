@@ -113,6 +113,18 @@ function publish(list: SpecialCharacterId[]) {
   for (const listener of listeners) listener(list)
 }
 
+function asIdList(data: unknown): SpecialCharacterId[] {
+  let value = data
+  if (typeof value === 'string') {
+    try {
+      value = JSON.parse(value) as unknown
+    } catch {
+      return []
+    }
+  }
+  return Array.isArray(value) ? value.filter(isSpecialCharacterId) : []
+}
+
 async function refreshAllowed(signedIn: boolean) {
   if (!supabase || !signedIn) {
     publish([])
@@ -121,7 +133,7 @@ async function refreshAllowed(signedIn: boolean) {
   const { data, error } = await supabase.rpc('my_special_characters')
   // Keep the last list if the database update is missing or the network drops.
   if (error) return
-  publish(Array.isArray(data) ? data.filter(isSpecialCharacterId) : [])
+  publish(asIdList(data))
 }
 
 function watchAllowed() {
@@ -132,11 +144,57 @@ function watchAllowed() {
     publish([])
     return
   }
-  void client.auth.getSession().then(({ data }) => refreshAllowed(Boolean(data.session)))
+  const pull = () => {
+    void client.auth.getSession().then(({ data }) => refreshAllowed(Boolean(data.session)))
+  }
+  pull()
   client.auth.onAuthStateChange((event, session) => {
     if (event === 'TOKEN_REFRESHED') return
     void refreshAllowed(Boolean(session))
   })
+  // Admin can grant a character while this tab is open. Pick it up when the player comes back.
+  window.addEventListener('focus', pull)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') pull()
+  })
+}
+
+const OFFERED_KEY = 'lazy-cub-special-offered'
+
+function readOffered(): Set<string> {
+  try {
+    const raw = JSON.parse(localStorage.getItem(OFFERED_KEY) ?? '[]') as unknown
+    return new Set(Array.isArray(raw) ? raw.filter((item): item is string => typeof item === 'string') : [])
+  } catch {
+    return new Set()
+  }
+}
+
+/**
+ * The first time a grant shows up, wear it if the player has not chosen a special character.
+ * Later grants are remembered, so turning one off does not put it back on.
+ */
+export function claimNewSpecial(
+  allowedIds: readonly SpecialCharacterId[],
+  worn: SpecialCharacterId | null,
+): SpecialCharacterId | null {
+  const offered = readOffered()
+  let claim: SpecialCharacterId | null = null
+  let dirty = false
+  for (const id of allowedIds) {
+    if (offered.has(id)) continue
+    offered.add(id)
+    dirty = true
+    if (!worn) claim = id
+  }
+  if (dirty) {
+    try {
+      localStorage.setItem(OFFERED_KEY, JSON.stringify([...offered]))
+    } catch {
+      // Private mode: the next visit can offer it again.
+    }
+  }
+  return claim
 }
 
 /** Special characters the signed-in player is allowed to wear. Always empty for guests and demo players. */

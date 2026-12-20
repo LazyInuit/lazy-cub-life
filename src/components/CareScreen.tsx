@@ -13,7 +13,7 @@ import challengesBadgeUrl from '../assets/challenges-badge.png'
 import shopFaceUrl from '../assets/home/shop-badge.png'
 import { tryOnFromPicks, type TraitCategory } from '../game/cubTraits'
 import { isTraitUnlocked, sanitizeOwnedOutfit } from '../game/traitShop'
-import { useSpecialCharacters, wornSpecial } from '../game/specialCharacters'
+import { claimNewSpecial, SPECIAL_CHARACTERS, useSpecialCharacters, wornSpecial } from '../game/specialCharacters'
 import { activityArea, setActivityArea } from '../game/activity'
 import { getHomeCharacterAge, setHomeCharacter, type CharacterAge } from '../game/homeScene'
 import {
@@ -218,6 +218,15 @@ export function CareScreen({
   const [age, setAge] = useState<CharacterAge>(() => getHomeCharacterAge())
   const specials = useSpecialCharacters()
   const save = cub.save
+
+  // A character an admin just allowed should appear on its age, instead of staying hidden in the wardrobe.
+  useEffect(() => {
+    if (isDemo() || !save) return
+    const id = claimNewSpecial(specials, save.specialCharacter)
+    if (!id) return
+    cub.setSpecialCharacter(id)
+    setAge(SPECIAL_CHARACTERS[id].age)
+  }, [specials, save, cub])
   const [profileRefresh, setProfileRefresh] = useState(0)
   const own = useOwnProfile(cub.accountName, save, profileRefresh)
 

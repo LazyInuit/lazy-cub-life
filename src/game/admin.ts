@@ -335,7 +335,15 @@ export async function setPlayerBan(playerId: string, banned: boolean) {
 }
 
 function asSpecialList(data: unknown): SpecialCharacterId[] {
-  return Array.isArray(data) ? data.filter(isSpecialCharacterId) : []
+  let value = data
+  if (typeof value === 'string') {
+    try {
+      value = JSON.parse(value) as unknown
+    } catch {
+      return []
+    }
+  }
+  return Array.isArray(value) ? value.filter(isSpecialCharacterId) : []
 }
 
 /** Special characters this player may wear, or null until special-characters.sql is run. */
