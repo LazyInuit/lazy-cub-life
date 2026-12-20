@@ -7,6 +7,10 @@ import galaxyBase from '../assets/cub-layers/galaxy/base.png'
 import galaxySleep from '../assets/cub-layers/galaxy/face-sleep.png'
 import galaxyTired from '../assets/cub-layers/galaxy/face-tired.png'
 import galaxyRoar from '../assets/cub-layers/galaxy/face-roar.png'
+import sportBase from '../assets/cub-layers/sport/base.png'
+import sportSleep from '../assets/cub-layers/sport/face-sleep.png'
+import sportTired from '../assets/cub-layers/sport/face-tired.png'
+import sportRoar from '../assets/cub-layers/sport/face-roar.png'
 import { isDemo } from './demo'
 import type { CharacterAge } from './homeScene'
 import { supabase } from './supabase'
@@ -46,6 +50,15 @@ export const SPECIAL_CHARACTERS: Record<SpecialCharacterId, SpecialCharacter> = 
     src: galaxyBase,
     faces: { sleep: galaxySleep, tired: galaxyTired, roar: galaxyRoar },
     frame: { x: 200, y: 375, size: 1020, wardrobeDrop: 10 },
+  },
+  // Bust and hair close to Galaxy, so it uses the old cub slot.
+  sport: {
+    id: 'sport',
+    name: 'Sports',
+    age: 'old',
+    src: sportBase,
+    faces: { sleep: sportSleep, tired: sportTired, roar: sportRoar },
+    frame: { x: 190, y: 385, size: 1020, wardrobeDrop: 10 },
   },
 }
 
